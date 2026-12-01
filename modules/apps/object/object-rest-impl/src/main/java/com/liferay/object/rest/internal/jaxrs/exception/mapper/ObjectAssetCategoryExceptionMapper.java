@@ -9,6 +9,7 @@ import com.liferay.asset.kernel.exception.AssetCategoryException;
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.vulcan.accept.language.AcceptLanguage;
 import com.liferay.portal.vulcan.jaxrs.exception.mapper.BaseExceptionMapper;
 import com.liferay.portal.vulcan.jaxrs.exception.mapper.Problem;
@@ -42,7 +43,7 @@ public class ObjectAssetCategoryExceptionMapper
 			assetCategoryException.getVocabulary();
 
 		if (assetVocabulary != null) {
-			vocabularyName = assetVocabulary.getName();
+			vocabularyName = HtmlUtil.escape(assetVocabulary.getName());
 		}
 
 		if (assetCategoryException.getType() ==
