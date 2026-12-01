@@ -6,10 +6,16 @@
 package com.liferay.layout.admin.web.internal.portlet.action.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.asset.kernel.model.AssetCategoryConstants;
+import com.liferay.asset.kernel.model.AssetVocabulary;
+import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
+import com.liferay.asset.test.util.AssetTestUtil;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.test.util.LayoutPageTemplateTestUtil;
 import com.liferay.layout.test.util.DesignLibraryTestUtil;
+import com.liferay.portal.kernel.json.JSONFactory;
+import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
@@ -48,6 +54,8 @@ import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+
+import org.springframework.mock.web.MockHttpServletResponse;
 
 /**
  * @author Georgel Pop
@@ -115,6 +123,49 @@ public class AddContentLayoutMVCActionCommandTest {
 			layout.getClassPK());
 	}
 
+	@Test
+	@TestInfo("LPD-118002")
+	public void testAddContentLayoutWithoutRequiredAssetCategory()
+		throws Exception {
+
+		AssetVocabulary assetVocabulary = AssetTestUtil.addVocabulary(
+			_group.getGroupId(), _portal.getClassNameId(Layout.class),
+			AssetCategoryConstants.ALL_CLASS_TYPE_PK, true);
+
+		String title = "<b>\"Title\" & 'Title'</b>";
+
+		assetVocabulary.setTitle(title, LocaleUtil.getSiteDefault());
+
+		_assetVocabularyLocalService.updateAssetVocabulary(assetVocabulary);
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_addLayoutPageTemplateEntry(_group);
+
+		MockLiferayPortletActionResponse mockLiferayPortletActionResponse =
+			new MockLiferayPortletActionResponse();
+
+		Assert.assertThrows(
+			PortletException.class,
+			() -> _mvcActionCommand.processAction(
+				_getMockLiferayPortletActionRequest(layoutPageTemplateEntry),
+				mockLiferayPortletActionResponse));
+
+		MockHttpServletResponse mockHttpServletResponse =
+			(MockHttpServletResponse)
+				mockLiferayPortletActionResponse.getHttpServletResponse();
+
+		JSONObject jsonObject = _jsonFactory.createJSONObject(
+			mockHttpServletResponse.getContentAsString());
+
+		String escapedTitle =
+			"&lt;b&gt;&#34;Title&#34; &amp; &#39;Title&#39;&lt;/b&gt;";
+
+		Assert.assertEquals(
+			"Please select at least one category for <em>" + escapedTitle +
+				"</em>.",
+			jsonObject.getString("errorMessage"));
+	}
+
 	private LayoutPageTemplateEntry _addLayoutPageTemplateEntry(Group group)
 		throws Exception {
 
@@ -174,6 +225,9 @@ public class AddContentLayoutMVCActionCommandTest {
 		return themeDisplay;
 	}
 
+	@Inject
+	private AssetVocabularyLocalService _assetVocabularyLocalService;
+
 	private Company _company;
 
 	@Inject
@@ -181,6 +235,9 @@ public class AddContentLayoutMVCActionCommandTest {
 
 	@DeleteAfterTestRun
 	private Group _group;
+
+	@Inject
+	private JSONFactory _jsonFactory;
 
 	@Inject
 	private LayoutLocalService _layoutLocalService;
