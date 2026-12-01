@@ -46,6 +46,7 @@ import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.TransactionConfig;
 import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -244,8 +245,8 @@ public class AddGroupMVCActionCommand extends BaseMVCActionCommand {
 			String assetVocabularyTitle = StringPool.BLANK;
 
 			if (assetVocabulary != null) {
-				assetVocabularyTitle = assetVocabulary.getTitle(
-					themeDisplay.getLocale());
+				assetVocabularyTitle = HtmlUtil.escape(
+					assetVocabulary.getTitle(themeDisplay.getLocale()));
 			}
 
 			if (assetCategoryException.getType() ==
