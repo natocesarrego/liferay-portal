@@ -96,6 +96,7 @@ import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.File;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
@@ -890,8 +891,8 @@ public class CalendarPortlet extends MVCPortlet {
 		String vocabularyTitle = StringPool.BLANK;
 
 		if (assetVocabulary != null) {
-			vocabularyTitle = assetVocabulary.getTitle(
-				themeDisplay.getLocale());
+			vocabularyTitle = HtmlUtil.escape(
+				assetVocabulary.getTitle(themeDisplay.getLocale()));
 		}
 
 		if (assetCategoryException.getType() ==
