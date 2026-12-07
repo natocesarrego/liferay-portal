@@ -8,9 +8,15 @@ package com.liferay.dynamic.data.mapping.internal.render.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
+import com.liferay.dynamic.data.mapping.model.DDMFormFieldType;
+import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
+import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.render.DDMFormFieldRenderer;
 import com.liferay.dynamic.data.mapping.render.DDMFormFieldRenderingContext;
+import com.liferay.dynamic.data.mapping.storage.Field;
+import com.liferay.dynamic.data.mapping.storage.constants.FieldConstants;
 import com.liferay.dynamic.data.mapping.test.util.DDMFormTestUtil;
+import com.liferay.dynamic.data.mapping.test.util.DDMStructureTestUtil;
 import com.liferay.layout.test.util.ContentLayoutTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.portal.kernel.model.Company;
@@ -20,6 +26,7 @@ import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -57,21 +64,9 @@ public class DDMFormFieldFreeMarkerRendererTest {
 	}
 
 	@Test
-	public void testRenderEscapesFieldName() throws Exception {
-		DDMForm ddmForm = DDMFormTestUtil.createDDMForm();
-
-		DDMFormField ddmFormField = DDMFormTestUtil.createTextDDMFormField(
-			_SCRIPT, false, false, false);
-
-		ddmForm.addDDMFormField(ddmFormField);
-
-		DDMFormFieldRenderingContext ddmFormFieldRenderingContext =
-			_createDDMFormFieldRenderingContext();
-
-		String renderedHTML = _ddmFormFieldRenderer.render(
-			ddmFormField, ddmFormFieldRenderingContext);
-
-		Assert.assertFalse(renderedHTML.contains("<script>"));
+	public void testRender() throws Exception {
+		_testRenderEscapesFieldName();
+		_testRenderSanitizesTextHTMLFieldValue();
 	}
 
 	private DDMFormFieldRenderingContext _createDDMFormFieldRenderingContext()
@@ -109,6 +104,51 @@ public class DDMFormFieldFreeMarkerRendererTest {
 			_group.getGroupId());
 
 		return ContentLayoutTestUtil.getThemeDisplay(company, _group, layout);
+	}
+
+	private void _testRenderEscapesFieldName() throws Exception {
+		DDMForm ddmForm = DDMFormTestUtil.createDDMForm();
+
+		DDMFormField ddmFormField = DDMFormTestUtil.createTextDDMFormField(
+			_SCRIPT, false, false, false);
+
+		ddmForm.addDDMFormField(ddmFormField);
+
+		DDMFormFieldRenderingContext ddmFormFieldRenderingContext =
+			_createDDMFormFieldRenderingContext();
+
+		String renderedHTML = _ddmFormFieldRenderer.render(
+			ddmFormField, ddmFormFieldRenderingContext);
+
+		Assert.assertFalse(renderedHTML.contains("<script>"));
+	}
+
+	private void _testRenderSanitizesTextHTMLFieldValue() throws Exception {
+		DDMForm ddmForm = DDMFormTestUtil.createDDMForm();
+
+		DDMFormField ddmFormField = DDMFormTestUtil.createDDMFormField(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			DDMFormFieldType.TEXT_HTML, FieldConstants.HTML, false, false,
+			false);
+
+		ddmForm.addDDMFormField(ddmFormField);
+
+		DDMStructure ddmStructure = DDMStructureTestUtil.addStructure(
+			_group.getGroupId(), DDMFormInstance.class.getName(), ddmForm);
+
+		DDMFormFieldRenderingContext ddmFormFieldRenderingContext =
+			_createDDMFormFieldRenderingContext();
+
+		ddmFormFieldRenderingContext.setField(
+			new Field(
+				ddmStructure.getStructureId(), ddmFormField.getName(),
+				_SCRIPT));
+		ddmFormFieldRenderingContext.setReadOnly(true);
+
+		String renderedHTML = _ddmFormFieldRenderer.render(
+			ddmFormField, ddmFormFieldRenderingContext);
+
+		Assert.assertFalse(renderedHTML.contains("<script>"));
 	}
 
 	private static final String _SCRIPT =
