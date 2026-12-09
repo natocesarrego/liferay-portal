@@ -20,6 +20,7 @@ import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -71,8 +72,14 @@ public class CollectDigitalSignaturePortlet extends MVCPortlet {
 			PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
 
 			portletDisplay.setShowBackIcon(true);
-			portletDisplay.setURLBack(
+
+			String backURL = _portal.escapeRedirect(
 				ParamUtil.getString(renderRequest, "backURL"));
+
+			portletDisplay.setURLBack(backURL);
+
+			renderRequest.setAttribute(
+				DigitalSignatureWebKeys.DIGITAL_SIGNATURE_BACK_URL, backURL);
 
 			renderRequest.setAttribute(
 				DigitalSignatureWebKeys.DIGITAL_SIGNATURE_EMBEDDED_VIEW_ENABLED,
@@ -139,5 +146,8 @@ public class CollectDigitalSignaturePortlet extends MVCPortlet {
 
 	@Reference
 	private Language _language;
+
+	@Reference
+	private Portal _portal;
 
 }
