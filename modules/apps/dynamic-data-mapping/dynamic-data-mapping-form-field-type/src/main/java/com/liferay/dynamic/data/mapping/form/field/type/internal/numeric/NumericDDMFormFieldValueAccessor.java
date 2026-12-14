@@ -7,6 +7,7 @@ package com.liferay.dynamic.data.mapping.form.field.type.internal.numeric;
 
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldValueAccessor;
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
+import com.liferay.dynamic.data.mapping.form.field.type.internal.util.NumericDDMFormFieldTypeUtil;
 import com.liferay.dynamic.data.mapping.model.Value;
 import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.util.NumericDDMFormFieldUtil;
@@ -15,7 +16,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 
 import java.math.BigDecimal;
 
-import java.text.DecimalFormat;
 import java.text.ParseException;
 
 import java.util.Locale;
@@ -60,10 +60,8 @@ public class NumericDDMFormFieldValueAccessor
 
 	private BigDecimal _getParsedValue(Locale locale, String value) {
 		try {
-			DecimalFormat decimalFormat =
-				NumericDDMFormFieldUtil.getDecimalFormat(locale);
-
-			return (BigDecimal)decimalFormat.parse(value);
+			return NumericDDMFormFieldTypeUtil.getValueBigDecimal(
+				locale, value);
 		}
 		catch (ParseException parseException) {
 			if (_log.isDebugEnabled()) {
