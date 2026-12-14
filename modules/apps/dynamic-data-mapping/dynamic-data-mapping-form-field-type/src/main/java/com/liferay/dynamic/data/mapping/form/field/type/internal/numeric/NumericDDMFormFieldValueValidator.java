@@ -8,14 +8,13 @@ package com.liferay.dynamic.data.mapping.form.field.type.internal.numeric;
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldValueValidationException;
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldValueValidator;
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
+import com.liferay.dynamic.data.mapping.form.field.type.internal.util.NumericDDMFormFieldTypeUtil;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.Value;
-import com.liferay.dynamic.data.mapping.util.NumericDDMFormFieldUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.Validator;
 
-import java.text.DecimalFormat;
 import java.text.ParseException;
 
 import java.util.Locale;
@@ -52,10 +51,7 @@ public class NumericDDMFormFieldValueValidator
 
 	private boolean _isNumber(String valueString, Locale locale) {
 		try {
-			DecimalFormat decimalFormat =
-				NumericDDMFormFieldUtil.getDecimalFormat(locale);
-
-			decimalFormat.parse(valueString);
+			NumericDDMFormFieldTypeUtil.getValueBigDecimal(locale, valueString);
 		}
 		catch (ParseException parseException) {
 			if (_log.isDebugEnabled()) {

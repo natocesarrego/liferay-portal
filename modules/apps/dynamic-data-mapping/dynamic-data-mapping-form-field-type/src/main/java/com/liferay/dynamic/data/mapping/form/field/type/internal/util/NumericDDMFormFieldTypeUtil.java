@@ -16,8 +16,11 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
+import java.math.BigDecimal;
+
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.text.ParseException;
 
 import java.util.HashMap;
 import java.util.Locale;
@@ -75,6 +78,37 @@ public class NumericDDMFormFieldTypeUtil {
 			(Map<String, Object>)JSONFactoryUtil.looseDeserialize(
 				numericInputMaskJSON)
 		).build();
+	}
+
+	public static BigDecimal getValueBigDecimal(Locale locale, String value)
+		throws ParseException {
+
+		if (value.length() > 64) {
+			throw new ParseException(value, 64);
+		}
+
+		DecimalFormat decimalFormat = NumericDDMFormFieldUtil.getDecimalFormat(
+			locale);
+
+		DecimalFormatSymbols decimalFormatSymbols =
+			decimalFormat.getDecimalFormatSymbols();
+
+		String upperCaseValue = StringUtil.toUpperCase(value);
+
+		int index = upperCaseValue.indexOf(
+			decimalFormatSymbols.getExponentSeparator());
+
+		if (index != -1) {
+			throw new ParseException(value, index);
+		}
+
+		BigDecimal bigDecimal = (BigDecimal)decimalFormat.parse(value);
+
+		if ((bigDecimal.precision() > 30) || (bigDecimal.scale() > 16)) {
+			throw new ParseException(value, 0);
+		}
+
+		return bigDecimal;
 	}
 
 	private static Map<String, Map<String, Object>> _getLocalizedSymbols(
