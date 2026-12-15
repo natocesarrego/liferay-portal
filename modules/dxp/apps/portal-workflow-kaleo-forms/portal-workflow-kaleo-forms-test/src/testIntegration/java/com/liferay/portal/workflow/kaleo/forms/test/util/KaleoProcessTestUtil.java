@@ -5,13 +5,20 @@
 
 package com.liferay.portal.workflow.kaleo.forms.test.util;
 
+import com.liferay.dynamic.data.lists.constants.DDLRecordConstants;
+import com.liferay.dynamic.data.lists.model.DDLRecord;
+import com.liferay.dynamic.data.lists.model.DDLRecordSet;
+import com.liferay.dynamic.data.lists.service.DDLRecordLocalServiceUtil;
 import com.liferay.dynamic.data.mapping.constants.DDMTemplateConstants;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.DDMTemplate;
+import com.liferay.dynamic.data.mapping.service.DDMStructureLocalServiceUtil;
 import com.liferay.dynamic.data.mapping.service.DDMTemplateLocalServiceUtil;
+import com.liferay.dynamic.data.mapping.test.util.DDMFormValuesTestUtil;
 import com.liferay.dynamic.data.mapping.test.util.DDMStructureTestUtil;
 import com.liferay.dynamic.data.mapping.test.util.DDMTemplateTestUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.template.TemplateConstants;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -25,6 +32,23 @@ import com.liferay.portal.workflow.kaleo.forms.service.KaleoProcessLocalServiceU
  * @author Inácio Nery
  */
 public class KaleoProcessTestUtil {
+
+	public static DDLRecord addDDLRecord(KaleoProcess kaleoProcess)
+		throws Exception {
+
+		DDLRecordSet ddlRecordSet = kaleoProcess.getDDLRecordSet();
+
+		DDMStructure ddmStructure = ddlRecordSet.getDDMStructure();
+
+		return DDLRecordLocalServiceUtil.addRecord(
+			TestPropsValues.getUserId(), kaleoProcess.getGroupId(),
+			kaleoProcess.getDDLRecordSetId(),
+			DDLRecordConstants.DISPLAY_INDEX_DEFAULT,
+			DDMFormValuesTestUtil.createDDMFormValues(
+				ddmStructure.getDDMForm()),
+			ServiceContextTestUtil.getServiceContext(
+				kaleoProcess.getGroupId()));
+	}
 
 	public static KaleoProcess addKaleoProcess(String className)
 		throws Exception {
@@ -109,8 +133,12 @@ public class KaleoProcessTestUtil {
 			long structureId, long resourceClassNameId, String mode)
 		throws Exception {
 
+		DDMStructure ddmStructure = DDMStructureLocalServiceUtil.getStructure(
+			structureId);
+
 		DDMTemplate ddmTemplate = DDMTemplateTestUtil.addTemplate(
-			structureId, resourceClassNameId);
+			structureId, resourceClassNameId, TemplateConstants.LANG_TYPE_JSON,
+			ddmStructure.getDefinition());
 
 		ddmTemplate.setType(DDMTemplateConstants.TEMPLATE_TYPE_FORM);
 		ddmTemplate.setMode(mode);
