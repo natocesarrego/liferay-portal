@@ -32,17 +32,15 @@ When creating or editing any Markdown file under `.claude` (CLAUDE.md, SKILL.md,
 - Lift multiline heredoc values into named variables so the containing command keeps its sorted flag order.
 
 ```bash
-PR_BODY=$(cat <<'EOF'
-<body>
+COMMENT_BODY=$(cat <<'EOF'
+<comment>
 EOF
 )
 
-gh pr create \
-	--base master \
-	--body "${PR_BODY}" \
-	--head <username>:<branch> \
+gh pr comment \
+	--body "${COMMENT_BODY}" \
 	--repo <target-org/repo> \
-	--title "<title>"
+	<number>
 ```
 
 ## Lists
