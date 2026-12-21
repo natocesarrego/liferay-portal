@@ -60,6 +60,19 @@ function _check_commits {
 	return "${blocked}"
 }
 
+function _check_description_length {
+	local description=$(awk '/^## PR Check[[:space:]]*$/ {exit} {print}' "${1}")
+
+	if [ ${#description} -le 2000 ]
+	then
+		return 0
+	fi
+
+	echo "Blocked: The PR body has ${#description} characters above \"## PR Check\", over the limit of 2000"
+
+	return 1
+}
+
 function _check_pull_request_text {
 	if _is_outside_gate
 	then
@@ -76,6 +89,8 @@ function _check_pull_request_text {
 	if [[ -n ${2} ]]
 	then
 		_check_text "The PR body" "${2}" || blocked=1
+
+		_check_description_length "${2}" || blocked=1
 	fi
 
 	if [ ${blocked} -eq 1 ]
